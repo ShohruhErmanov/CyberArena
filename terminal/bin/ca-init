@@ -1,0 +1,18 @@
+#!/bin/bash
+# Root sifatida bir marta ishlaydi: ssenariy fayllarini uy papkasiga ko'chiradi va tasodifiy javoblarni yaratadi.
+set -euo pipefail
+S="${1:-}"
+[[ "$S" =~ ^[a-z0-9-]{2,40}$ ]] || { echo "bad scenario"; exit 2; }
+D=/opt/ca/scenarios/$S
+[ -d "$D" ] || { echo "unknown scenario"; exit 3; }
+export H=/home/analyst ANS=/run/ca/answers
+mkdir -p "$ANS"
+echo "$S" > /run/ca/scenario
+cp -a /opt/ca/skel/. "$H"/
+[ -d "$D/home" ] && cp -a "$D/home/." "$H"/
+source /opt/ca/lib.sh
+[ -f "$D/init.sh" ] && source "$D/init.sh"
+chown -R 1000:1000 "$H"
+chmod 700 /run/ca "$ANS"
+[ "$(type -t post_init)" = function ] && post_init
+echo ready

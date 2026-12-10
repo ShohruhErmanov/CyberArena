@@ -1,0 +1,12 @@
+{
+  "name": "cyberarena",
+  "private": true,
+  "workspaces": ["server", "client", "lab-runner", "labs"],
+  "scripts": {
+    "dev:db": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres redis",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "test": "npm test -w server",
+    "build": "npm run build -w server && npm run build -w client"
+  }
+}

@@ -1,0 +1,5 @@
+Platformaga kirishning ikki yo'li bor. Agar sinfda bo'lsangiz va kompyuteringiz sinf tarmog'iga ulangan bo'lsa, brauzerda ekrandagi manzilni oching.
+
+Agar uydan yoki boshqa joydan kirmoqchi bo'lsangiz, Tailscale degan bepul dastur kerak bo'ladi. Uni tailscale nuqta com saytidan yuklab olib o'rnating va Google akkauntingiz bilan kiring. Keyin mentoringiz yuborgan maxsus havolani oching va Accept tugmasini bosing. Dastur yoqilgan bo'lishi kerak, buni ekranning pastki o'ng burchagidagi belgisidan bilasiz.
+
+Shundan so'ng brauzerda ekrandagi manzilni oching. Bu manzil faqat Tailscale yoqilgan bo'lsa ishlaydi.

@@ -1,0 +1,15 @@
+Darslarda mentor jonli viktorina o'tkazadi. Buning uchun Jonli jang bo'limiga kiring.
+
+Mentor ekranda olti xonali PIN kodni ko'rsatadi. Uni shu maydonga yozing va Jangga qo'shilish tugmasini bosing.
+
+Siz kutish zalidasiz. Bu yerda boshqa qo'shilgan ishtirokchilar ko'rinadi. Mentor boshlashini kuting.
+
+Mentor jangni boshlaganda ortga sanash, keyin birinchi savol chiqadi.
+
+To'rtta rangli variantdan to'g'risini bosing. Qanchalik tez va to'g'ri javob bersangiz, shuncha ko'p ball olasiz. To'g'ri javob ballning yarmini beradi, tezlik esa qolgan yarmini. Noto'g'ri javob uchun ball berilmaydi.
+
+Hamma javob bergach, natija chiqadi: siz bergan javob to'g'rimi, qancha ball oldingiz va jonli reyting.
+
+Keyingi savollarga ham xuddi shunday javob beramiz.
+
+Oxirida g'oliblar shohsupasi ko'rsatiladi. To'plagan ballaringiz XP ga aylanib, profilingizga qo'shiladi. Birinchi o'rinni olgan talaba CTF chempioni yutug'ini qo'lga kiritadi.

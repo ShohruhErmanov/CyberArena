@@ -1,0 +1,8 @@
+=== 2-missiya: LOG HUNTER ===
+~/logs/auth.log — web01 serverining SSH jurnali (sintetik).
+Kimdir tunda parol taxmin qilgan. Jurnalni grep, awk, sort, uniq bilan tahlil qiling.
+
+  1. Eng ko'p muvaffaqiyatsiz urinish qilgan IP manzil qaysi?
+  2. Shu IP'dan nechta muvaffaqiyatsiz urinish bo'lgan?
+  3. Hujumchi qaysi hisobga muvaffaqiyatli kirgan?
+  4. Himoya: ~/blocklist.txt faylini yarating va unga hujumchi IP manzilini yozing.

@@ -1,0 +1,8 @@
+=== OPERATION: GHOST SHELL — 1-missiya: TERMINALGA KIRISH ===
+SecureTech'ning web01 serveridan olingan nusxa ~/case papkasida.
+Bu — o'quv muhiti: barcha ma'lumotlar sintetik, tarmoq yo'q, faqat sizning konteyneringiz.
+
+Vazifalar (javoblarni CyberArena sahifasiga kiriting):
+  1. ~/case ichidagi yashirin eslatmadagi kodni toping.
+  2. ~/case/logs/web.log faylida nechta HTTP 500 xatosi bor?
+  3. ~/case/uploads ichidagi eng katta fayl nomini toping.

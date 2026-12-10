@@ -1,0 +1,11 @@
+Reyting bo'limida natijangizni boshqalar bilan solishtirasiz. Eng yaxshi uchta talaba yuqorida alohida ko'rsatiladi.
+
+Umumiy reyting barcha XP bo'yicha tuziladi. Haftalik va oylik reytinglarda faqat shu davrda yig'ilgan XP hisoblanadi. Guruh reytingi faqat sizning guruhingiz ichida. Bug Bounty, CTF va Janglar bo'yicha alohida reytinglar ham bor. Reyting real vaqtda yangilanib boradi.
+
+Yutuqlar bo'limida jami o'nta yutuq bor. Har biri qanday qo'lga kiritilishi yozilgan va qo'shimcha XP beradi. Pastda esa barcha o'n daraja va ularga kerakli XP miqdori ko'rsatilgan.
+
+Profil sahifasida yutuqlaringiz va yechgan topshiriqlaringiz jamlangan.
+
+Profilni tahrirlash tugmasi orqali avatar rasmi havolasini va o'zingiz haqingizda qisqa ma'lumot qo'shishingiz mumkin.
+
+Sahifa pastida parolingizni o'zgartirish bo'limi bor. Buning uchun joriy va yangi parolni kiritasiz.

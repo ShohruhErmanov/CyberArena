@@ -1,0 +1,9 @@
+=== 4-missiya: PERSISTENCE HUNT ===
+~/case/snapshot — buzilgan serverning fayl tizimi nusxasi (sintetik, zararsiz).
+Hujumchi qaytib kelish uchun "orqa eshik" qoldirgan. Uni toping va zararsizlantiring.
+
+  1. root'dan tashqari UID 0 ga ega foydalanuvchi kim? (snapshot/etc/passwd)
+  2. Shubhali cron vazifasi qaysi skriptni ishga tushiradi? (to'liq yo'l, masalan /var/...)
+  3. Skript qaysi IP manzilga ulanishga urinadi?
+  4. Zararsizlantirish: skriptni ~/quarantine/ ga ko'chiring va shubhali cron faylini o'chiring.
+     Boshqa cron fayllariga tegmang!

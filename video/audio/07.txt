@@ -1,0 +1,17 @@
+Labda flagdan tashqari boshqa zaiflik topsangiz, bu haqda Bug Bounty bo'limida hisobot yozasiz. Hisobotni mentor tekshiradi va tasdiqlasa, Bounty ballari olasiz.
+
+Avval zaiflik nomini qisqa va aniq yozing.
+
+Keyin zaiflik topilgan labni va zaiflik toifasini tanlang.
+
+Xavf darajasini tanlang. Kritik zaiflik uchun ming, yuqori uchun yetti yuz, o'rta uchun to'rt yuz, past uchun ikki yuz va ma'lumot darajasi uchun ellik Bounty ball beriladi. Halol baholang, mentor darajani o'zgartirishi mumkin.
+
+Texnik tushuntirishda muammoning asosiy sababini yozing. Yaxshi tushuntirish uchun qo'shimcha ellik XP beriladi.
+
+Ta'siri maydonida hujumchi bu zaiflik orqali nimaga erisha olishini yozing. To'g'ri tahlil uchun yigirma besh XP.
+
+Dalillar maydoniga so'rov va javob parchalari yoki qilgan qadamlaringizni yozing.
+
+Oxirida zaiflikni qanday tuzatish kerakligini tavsiya qiling. Yaxshi tavsiya uchun yana yigirma besh XP beriladi.
+
+Hisobotni yuborish tugmasini bosamiz. Hisobotingiz o'ng tomonda paydo bo'ldi. U Yuborildi, Ko'rib chiqilmoqda, Tasdiqlandi yoki Rad etildi va Mukofotlandi bosqichlaridan o'tadi. Mentor izoh qoldirsa, shu yerda ko'rinadi. Bir xil hisobotni ikki marta yuborib bo'lmaydi.

@@ -1,0 +1,96 @@
+name: cyberarena
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cyberarena
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cyberarena}
+      POSTGRES_DB: cyberarena
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [core]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cyberarena"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    networks: [core]
+    restart: unless-stopped
+
+  # Lab image is built only; containers are created per session by lab-runner.
+  lab-image:
+    build: ./labs
+    image: cyberarena-lab:latest
+    profiles: ["build"]
+
+  # Terminal sandbox image (Linux missions); containers are created per student by lab-runner.
+  term-image:
+    build: ./terminal
+    image: cyberarena-term:latest
+    profiles: ["build"]
+
+  lab-runner:
+    build: ./lab-runner
+    environment:
+      RUNNER_TOKEN: ${LAB_RUNNER_TOKEN:-change-me-runner-token}
+      LAB_IMAGE: cyberarena-lab:latest
+      TERM_IMAGE: cyberarena-term:latest
+      MAX_TERMINALS: ${MAX_TERMINALS:-30}
+      GATEWAY_CONTAINER: cyberarena-api
+    volumes:
+      # Only the runner talks to Docker. Never mounted into labs or the API.
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [runner]
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: cyberarena-api
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://cyberarena:${POSTGRES_PASSWORD:-cyberarena}@postgres:5432/cyberarena
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      FLAG_SECRET: ${FLAG_SECRET:?set FLAG_SECRET}
+      LAB_GATEWAY_SECRET: ${LAB_GATEWAY_SECRET:?set LAB_GATEWAY_SECRET}
+      PORT: 4000
+      GATEWAY_PORT: 4100
+      GATEWAY_PUBLIC_URL: ${GATEWAY_PUBLIC_URL:-http://127.0.0.1:8081}
+      CORS_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+      LAB_DRIVER: docker
+      LAB_RUNNER_URL: http://lab-runner:7070
+      LAB_RUNNER_TOKEN: ${LAB_RUNNER_TOKEN:-change-me-runner-token}
+      SEED_ON_START: "1"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+      lab-runner: { condition: service_started }
+    ports:
+      # Lab gateway on a separate origin from the web app
+      - "${BIND_HOST:-127.0.0.1}:${GATEWAY_HOST_PORT:-8081}:4100"
+    networks: [core, runner]
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    depends_on: [api]
+    ports: ["${BIND_HOST:-127.0.0.1}:${WEB_PORT:-8080}:80"]
+    networks: [core]
+    restart: unless-stopped
+
+networks:
+  core:
+  runner:
+    internal: true
+
+volumes:
+  pgdata:

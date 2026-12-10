@@ -1,0 +1,15 @@
+{
+  "name": "cyberarena-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node setup.mjs",
+    "record": "node record.mjs",
+    "build": "node build.mjs",
+    "text": "node text.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.48.2",
+    "socket.io-client": "^4.8.1"
+  }
+}

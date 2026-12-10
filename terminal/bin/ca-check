@@ -1,0 +1,11 @@
+#!/bin/bash
+# Root sifatida ishlaydi: talabaning javobini yoki muhit holatini tekshiradi. Natija: exit 0 = to'g'ri.
+set -uo pipefail
+T="${1:-}"; A="${2:-}"
+[[ "$T" =~ ^[a-z0-9-]{1,40}$ ]] || { echo "Noto'g'ri vazifa"; exit 2; }
+S=$(cat /run/ca/scenario 2>/dev/null) || { echo "Muhit hali tayyor emas"; exit 3; }
+export H=/home/analyst ANS=/run/ca/answers
+source /opt/ca/lib.sh
+source "/opt/ca/scenarios/$S/check.sh"
+check "$T"
+echo "Noma'lum vazifa"; exit 2

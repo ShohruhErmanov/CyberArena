@@ -1,0 +1,29 @@
+Endi platformaning eng asosiy qismi, laboratoriyalarga o'tamiz.
+
+Bu yerda oltita lab bor. VulnShop onlayn do'kon, VulnAPI dasturlar interfeysi, VulnBlog blog tizimi, VulnAuth kirish tizimi, VulnFiles fayl almashish xizmati va VulnBank onlayn bank. Har birida bir nechta zaiflik yashiringan.
+
+Har bir kartochkada labning qiyinligi, undagi zaiflik turlari, nechta flag yig'ganingiz va jami qancha XP olish mumkinligi ko'rsatilgan.
+
+Keling, VulnShop labini ochamiz.
+
+Lab sahifasining yuqorisida lab haqida qisqa ma'lumot va undagi zaiflik turlari yozilgan.
+
+O'ng tomondagi panelni albatta o'qing. O'rganish bo'limida labning o'quv maqsadi bor. Kod bo'limida zaif kod namunasi va uning xavfsiz varianti ko'rsatilgan. Tuzatish bo'limida esa bunday zaifliklarni qanday bartaraf etish tushuntirilgan.
+
+Endi Labni boshlash tugmasini bosamiz. Lab yangi oynada ochiladi.
+
+Bu sizning shaxsiy lab muhitingiz. U faqat sizga tegishli, boshqa talabalar unga kira olmaydi va siz ham ularnikiga kira olmaysiz. Lab internetdan to'liq uzilgan, shuning uchun bemalol sinab ko'rishingiz mumkin.
+
+Avval labni oddiy foydalanuvchi kabi ko'zdan kechiring: qidiruvni, mahsulot sahifalarini va buyurtmalarni ko'ring. Keyin hujumchi kabi o'ylang: kiritilgan ma'lumot qayerda noto'g'ri ishlanishi mumkin?
+
+Platformadagi lab sahifasiga qaytsak, bu yerda faol lab va qolgan vaqt taymeri ko'rinadi. Odatda bir soat beriladi, vaqt tugaganda lab avtomatik o'chadi.
+
+Lab oynasini yopib qo'ysangiz, Labni ochish tugmasi bilan qaytasiz. Agar labda biror narsani buzib qo'ysangiz, Qayta tiklash uni boshlang'ich holatiga qaytaradi. Ishingiz tugagach, To'xtatish tugmasini bosing. Bir vaqtda faqat bitta lab ishlaydi.
+
+Pastda shu labning topshiriqlari. Har birida nomi, qiyinligi, zaiflik turi, tavsiya etilgan vaqt va beriladigan XP ko'rsatilgan. Boshlang'ich topshiriq uchun yuz, oson uchun bir yuz ellik, o'rta uchun uch yuz, qiyin uchun besh yuz XP beriladi. Ekspert va elita darajadagi topshiriqlar bundan ham ko'p ball beradi.
+
+Qiynalsangiz, maslahatni ochishingiz mumkin. Maslahatlar javobni to'g'ridan-to'g'ri aytmaydi, faqat qayerga e'tibor berish kerakligini ko'rsatadi. Avval o'zingiz urinib ko'ring.
+
+Zaiflikni topganingizda lab sizga flag beradi. Flag doim katta C va A harflari bilan boshlanadi va figurali qavs ichida yoziladi. Uni shu maydonga kiritib, Yuborish tugmasini bosasiz.
+
+Hozircha labni to'xtatib turamiz.

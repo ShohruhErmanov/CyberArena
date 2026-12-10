@@ -1,0 +1,52 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { config } from './config.js';
+import './lib/zodUz.js';
+import { errorHandler } from './lib/http.js';
+import { authRouter } from './routes/auth.js';
+import { labsRouter } from './routes/labs.js';
+import { challengesRouter } from './routes/challenges.js';
+import { bountyRouter } from './routes/bounty.js';
+import { leaderboardRouter } from './routes/leaderboard.js';
+import { usersRouter } from './routes/users.js';
+import { adminRouter } from './routes/admin.js';
+import { quizzesRouter, competitionsRouter } from './routes/quizzes.js';
+import { sqlLabRouter } from './routes/sqlLab.js';
+import { makeCourseRouter } from './lib/courseLab.js';
+import { XSS_CONFIG } from './xssLab.js';
+import { CSRF_CONFIG } from './csrfLab.js';
+import { STEGO_CONFIG } from './stego/router.js';
+import { teacherLabsRouter } from './teacherLabs.js';
+import { evidenceRouter } from './routes/evidence.js';
+import { missionsRouter } from './routes/missions.js';
+
+export function createApp() {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  app.use(helmet());
+  app.use(cors({ origin: config.corsOrigin }));
+  app.use(express.json({ limit: '10mb' }));
+
+  app.get('/api/health', (_req, res) => res.json({ ok: true, labDriver: config.labDriver }));
+  app.use('/api/auth', authRouter);
+  app.use('/api/labs', labsRouter);
+  app.use('/api/challenges', challengesRouter);
+  app.use('/api/bounty', bountyRouter);
+  app.use('/api/evidence', evidenceRouter);
+  app.use('/api/leaderboard', leaderboardRouter);
+  app.use('/api/users', usersRouter);
+  app.use('/api/admin', adminRouter);
+  app.use('/api/quizzes', quizzesRouter);
+  app.use('/api/competitions', competitionsRouter);
+  app.use('/api/sql-lab', sqlLabRouter);
+  app.use('/api/xss-lab', makeCourseRouter(XSS_CONFIG));
+  app.use('/api/csrf-lab', makeCourseRouter(CSRF_CONFIG));
+  app.use('/api/stego-lab', makeCourseRouter(STEGO_CONFIG));
+  app.use('/api/teacher-labs', teacherLabsRouter());
+  app.use('/api/missions', missionsRouter);
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'Topilmadi' }));
+  app.use(errorHandler);
+  return app;
+}

@@ -1,0 +1,7 @@
+=== 3-missiya: PERMISSION LEAK ===
+~/srv — web01 dagi ilova nusxasi. Tergov hujumchi sirlarni ochiq fayllardan olganini ko'rsatdi.
+
+  1. ~/srv ichida API kaliti (API_KEY=) ochiq yozilgan faylni toping — fayl nomini kiriting.
+  2. ~/srv/app/config/.env ruxsatini 600 qiling (faqat egasi o'qiy/yoza oladi).
+  3. ~/srv/bin ichida hamma yoza oladigan (o+w) skript bor — shu ruxsatni olib tashlang (faylni o'chirmang!).
+Tekshirish uchun CyberArena sahifasidagi "Tekshirish" tugmasini bosing.

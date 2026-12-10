@@ -1,0 +1,575 @@
+// OPERATION: CYBER SHIELD — fiktiv SecureTech kompaniyasidagi bitta hodisa bo'yicha 6 ta bog'langan missiya.
+// Barcha ma'lumotlar sintetik: IP manzillar hujjatlashtirish diapazonidan (203.0.113.0/24, 10.0.0.0/8),
+// domenlar .example, xodimlar uydirma. Hech qanday haqiqiy tizim yoki tashqi nishon yo'q.
+import type { MissionDef } from './types.js';
+
+export const CYBER_SHIELD_SLUG = 'operation-cyber-shield';
+export const CYBER_SHIELD_BADGE = 'CYBER_SHIELD_INVESTIGATOR';
+
+const NOTE_TEXT = "Eslatma: HR eksportini soat 03:05 da tashqi serverga yuborish. Kod: SHIELD-0305";
+export const ENCODED_NOTE = Buffer.from(NOTE_TEXT, 'utf8').toString('base64');
+
+export const CYBER_SHIELD = {
+  slug: CYBER_SHIELD_SLUG,
+  title: 'OPERATION: CYBER SHIELD',
+  tagline: "SecureTech hodisasini boshidan oxirigacha tergov qiling",
+  story:
+    "SecureTech — fiktiv dasturiy ta'minot kompaniyasi. Kecha tunda monitoring tizimi bir nechta g'ayrioddiy hodisani qayd etdi. Siz kiberxavfsizlik bo'limiga yangi qo'shilgan kichik tergovchisiz. Vazifangiz — dalillarni yig'ish, zaifliklarni topish, himoya choralarini tavsiya qilish va yakuniy hodisa hisobotini topshirish. Har bir missiyadagi topilmalar sizning tergov dosyengizga qo'shiladi va keyingi missiyada kerak bo'ladi.",
+  badgeKey: CYBER_SHIELD_BADGE,
+};
+
+export const CYBER_SHIELD_MISSIONS: MissionDef[] = [
+  {
+    slug: 'first-alert',
+    order: 1,
+    title: 'THE FIRST ALERT — Birinchi ogohlantirish',
+    difficulty: 'EASY',
+    category: 'Xavfsizlik asoslari',
+    estimatedMin: 15,
+    xpReward: 100,
+    story: "Soat 07:30. SOC navbatchisi sizga tungi monitoring hisobotini uzatdi: «Nimadir noto'g'ri, lekin aniq nima ekanini bilmaymiz. Ko'rib chiq.»",
+    briefing:
+      "TUNGI MONITORING HISOBOTI (SecureTech SOC)\n• 02:47 — d.rahimov hisobiga 37 ta muvaffaqiyatsiz kirish urinishi\n• 02:58 — o'sha hisobga noma'lum joylashuvdan muvaffaqiyatli kirish\n• 03:05 — ichki HR portalidan 2 400 ta yozuv eksport qilindi\n• 23:00 — zaxira nusxa jadval bo'yicha ishladi\n• 09:00 — xodimlar odatdagidek tizimga kirdi",
+    objectives: ['Hodisa tavsifini o\'qish', 'Shubhali faollikni aniqlash', 'Asosiy ogohlantirish belgilarini tanish'],
+    hints: [
+      "Odatiy ish vaqti va odatiy jarayonlardan farq qiladigan hodisalarga e'tibor bering.",
+      "Ko'p muvaffaqiyatsiz urinishdan keyin keladigan muvaffaqiyatli kirish — klassik ogohlantirish belgisi.",
+      "Uchta hodisa bir-biriga bog'langan: tungi urinishlar, noma'lum joydan kirish va katta hajmdagi eksport.",
+    ],
+    discoveries: [
+      { key: 'm1-timeline', title: "Tungi faollik oynasi: 02:47–03:05", detail: "d.rahimov hisobi atrofida qisqa vaqt ichida bir nechta shubhali hodisa." },
+      { key: 'm1-export', title: "HR portalidan 2 400 ta yozuv eksporti", detail: "Tunda, odatiy bo'lmagan hajmda ma'lumot eksport qilingan." },
+    ],
+    stages: [
+      {
+        key: 'read',
+        title: 'Hodisa hisobotini tahlil qilish',
+        intro: 'Brifingdagi hodisalarni o\'qing va qaysilari shubhali ekanini belgilang.',
+        tasks: [
+          {
+            key: 'suspicious-events',
+            type: 'evidence',
+            multiple: true,
+            title: 'Shubhali hodisalarni belgilang',
+            instructions: "Hisobotdagi qaysi hodisalar tergov qilinishi kerak? Barcha shubhalilarini tanlang.",
+            outcome: "Odatiy faollikni shubhali faollikdan farqlash.",
+            choices: [
+              { id: 'a', label: '02:47 — d.rahimov hisobiga 37 ta muvaffaqiyatsiz urinish' },
+              { id: 'b', label: "02:58 — noma'lum joylashuvdan muvaffaqiyatli kirish" },
+              { id: 'c', label: '03:05 — HR portalidan 2 400 ta yozuv eksporti' },
+              { id: 'd', label: '23:00 — rejalashtirilgan zaxira nusxa' },
+              { id: 'e', label: '09:00 — xodimlarning odatiy kirishi' },
+            ],
+            correct: ['a', 'b', 'c'],
+            explanation: "Tungi ko'p urinishlar, keyin noma'lum joydan muvaffaqiyatli kirish va darhol katta eksport — bitta zanjirga o'xshaydi. Rejalashtirilgan zaxira va ertalabki kirishlar odatiy.",
+          },
+        ],
+      },
+      {
+        key: 'basics',
+        title: 'Ogohlantirish belgilari',
+        intro: "Tergovni boshlashdan oldin asosiy tushunchalarni tekshiring.",
+        tasks: [
+          {
+            key: 'basics-quiz',
+            type: 'quiz',
+            title: 'Bilim savollari',
+            instructions: "To'rtta savolga javob bering. O'tish uchun kamida 3 ta to'g'ri javob kerak.",
+            outcome: "CIA triadasi, kompromat belgisi va birinchi qadamlarni bilish.",
+            passCount: 3,
+            questions: [
+              { q: "Xodimlar ma'lumotining eksport qilinishi CIA triadasining qaysi qismiga ta'sir qiladi?", options: ['Maxfiylik (Confidentiality)', 'Butunlik (Integrity)', 'Mavjudlik (Availability)', 'Hech biriga'], correct: 0 },
+              { q: 'Indicator of Compromise (IoC) nima?', options: ['Antivirus nomi', 'Tizim buzilganini ko\'rsatuvchi belgi (masalan, shubhali IP yoki fayl)', 'Parol siyosati', 'Server modeli'], correct: 1 },
+              { q: "Shubhali ogohlantirishni ko'rganda birinchi to'g'ri qadam qaysi?", options: ["Hech kimga aytmaslik", "Serverni darhol o'chirish", "Kuzatilganlarni hujjatlashtirish va SOC/rahbarga xabar berish", "Jurnallarni tozalash"], correct: 2 },
+              { q: "Qaysi biri odatda shubhali EMAS?", options: ["Tunda ko'p muvaffaqiyatsiz kirish", "Noma'lum mamlakatdan kirish", "Ish vaqtida odatiy kirish", "Kutilmagan ommaviy eksport"], correct: 2 },
+            ],
+            explanation: "Ma'lumot sizib chiqishi maxfiylikni buzadi. IoC — buzilish belgisi. Birinchi qadam: vahimaga tushmasdan hujjatlashtirish va xabar berish.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'suspicious-login',
+    order: 2,
+    title: 'SUSPICIOUS LOGIN — Shubhali kirish',
+    difficulty: 'EASY',
+    category: 'SOC tahlilchisi',
+    estimatedMin: 20,
+    xpReward: 150,
+    story: "Birinchi tahlilingiz tasdiqlandi: shubhali faollik d.rahimov hisobi atrofida. SOC sizga autentifikatsiya jurnalidan parchani berdi.",
+    briefing: "Tergov dosyengizda: tungi faollik oynasi 02:47–03:05. Endi kirish jurnalini ko'rib chiqing va qaysi hisob buzilganini aniqlang.",
+    objectives: ['Sintetik kirish jurnalini tahlil qilish', 'Shubhali yozuvlarni topish', 'Tergov qilinadigan hisobni aniqlash', 'Darhol ko\'riladigan choralarni tanlash'],
+    hints: [
+      "Bir xil IP manzildan qisqa vaqtda kelgan ko'plab urinishlarni qidiring.",
+      "203.0.113.45 manzili qaysi hisoblarga urinib ko'rganini va qayerda muvaffaqiyatga erishganini kuzating.",
+      "Muvaffaqiyatsiz urinishlardan keyin muvaffaqiyatli kirish bo'lgan hisob — buzilgan hisob. Bitta xato kiritish esa odatiy holat.",
+    ],
+    discoveries: [
+      { key: 'm2-account', title: 'Buzilgan hisob: d.rahimov', detail: "02:58 da 203.0.113.45 manzilidan 37 ta urinishdan keyin muvaffaqiyatli kirish." },
+      { key: 'm2-ip', title: 'Hujumchi IP: 203.0.113.45', detail: "Xuddi shu manzil s.tursunov hisobini ham sinab ko'rgan." },
+      { key: 'm2-nomfa', title: "Parol taxmin qilish hujumi, MFA yo'q", detail: 'Urinishlar cheklanmagan va ikkinchi omil talab qilinmagan.' },
+    ],
+    stages: [
+      {
+        key: 'logs',
+        title: 'Jurnal tahlili',
+        intro: "Quyidagi yozuvlar SecureTech autentifikatsiya jurnalidan (sintetik).",
+        tasks: [
+          {
+            key: 'suspicious-rows',
+            type: 'log',
+            multiple: true,
+            title: 'Shubhali yozuvlarni tanlang',
+            instructions: 'Tergov uchun muhim bo\'lgan barcha yozuvlarni belgilang.',
+            outcome: 'Jurnaldan parol taxmin qilish hujumi naqshini topish.',
+            columns: ['Vaqt', 'Foydalanuvchi', 'IP', 'Joylashuv', 'Natija'],
+            choices: [
+              { id: 'r1', label: '08:55 a.karimova' },
+              { id: 'r2', label: '02:47 d.rahimov' },
+              { id: 'r3', label: '02:51 d.rahimov' },
+              { id: 'r4', label: '02:58 d.rahimov' },
+              { id: 'r5', label: '09:02 d.rahimov' },
+              { id: 'r6', label: '03:01 s.tursunov' },
+              { id: 'r7', label: '10:15 b.aliyev' },
+              { id: 'r8', label: '10:16 b.aliyev' },
+            ],
+            rows: {
+              r1: ['08:55', 'a.karimova', '10.0.4.21', 'Ofis', 'MUVAFFAQIYATLI'],
+              r2: ['02:47', 'd.rahimov', '203.0.113.45', "Noma'lum", 'XATO ×12'],
+              r3: ['02:51', 'd.rahimov', '203.0.113.45', "Noma'lum", 'XATO ×25'],
+              r4: ['02:58', 'd.rahimov', '203.0.113.45', "Noma'lum", 'MUVAFFAQIYATLI'],
+              r5: ['09:02', 'd.rahimov', '10.0.4.33', 'Ofis', 'MUVAFFAQIYATLI'],
+              r6: ['03:01', 's.tursunov', '203.0.113.45', "Noma'lum", 'XATO ×3'],
+              r7: ['10:15', 'b.aliyev', '10.0.4.40', 'Ofis', 'XATO ×1'],
+              r8: ['10:16', 'b.aliyev', '10.0.4.40', 'Ofis', 'MUVAFFAQIYATLI'],
+            },
+            correct: ['r2', 'r3', 'r4', 'r6'],
+            explanation: "203.0.113.45 manzilidan tunda 37 ta xato urinish, so'ng muvaffaqiyatli kirish va boshqa hisobga urinish — parol taxmin qilish hujumi. b.aliyevning bitta xatosi odatiy, ertalabki ofis kirishlari ham normal.",
+          },
+        ],
+      },
+      {
+        key: 'respond',
+        title: 'Hisob va darhol choralar',
+        intro: 'Endi qaysi hisob buzilganini va birinchi navbatda nima qilish kerakligini aniqlang.',
+        tasks: [
+          {
+            key: 'compromised-account',
+            type: 'mcq',
+            title: 'Qaysi hisob tergov qilinishi kerak?',
+            instructions: 'Hujumchi muvaffaqiyatli kirgan hisobni tanlang.',
+            outcome: "Urinish va muvaffaqiyatli buzilishni farqlash.",
+            choices: [
+              { id: 'a.karimova', label: 'a.karimova' },
+              { id: 'd.rahimov', label: 'd.rahimov' },
+              { id: 's.tursunov', label: 's.tursunov' },
+              { id: 'b.aliyev', label: 'b.aliyev' },
+            ],
+            correct: ['d.rahimov'],
+            explanation: "d.rahimov hisobiga hujumchi IP dan muvaffaqiyatli kirilgan. s.tursunov faqat sinab ko'rilgan — u ham kuzatuvda bo'lishi kerak, lekin buzilmagan.",
+          },
+          {
+            key: 'immediate-actions',
+            type: 'defense',
+            multiple: true,
+            title: 'Darhol ko\'riladigan choralar',
+            instructions: "Hozir qilinishi kerak bo'lgan barcha to'g'ri choralarni tanlang.",
+            outcome: 'Hisob buzilganda birinchi javob choralarini bilish.',
+            choices: [
+              { id: 'reset', label: "d.rahimov parolini almashtirish va barcha faol sessiyalarini tugatish" },
+              { id: 'mfa', label: "Hisob uchun MFA (ikki bosqichli tasdiqlash) yoqish" },
+              { id: 'block', label: '203.0.113.45 manzilini vaqtincha bloklash' },
+              { id: 'delete-logs', label: "Jurnallarni o'chirib, tizimni tozalash" },
+              { id: 'ignore', label: "Hech narsa qilmaslik — kirish muvaffaqiyatli bo'lgan, demak xodim o'zi" },
+              { id: 'publish', label: "Xodim ismini kompaniya chatida e'lon qilish" },
+            ],
+            correct: ['reset', 'mfa', 'block'],
+            explanation: "Sessiyalarni tugatish va parolni almashtirish hujumchini chiqaradi, MFA qayta kirishni qiyinlashtiradi, IP bloklash hujumni to'xtatadi. Jurnallar dalil — ularni o'chirish mumkin emas.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'hidden-weakness',
+    order: 3,
+    title: 'HIDDEN WEAKNESS — Yashirin zaiflik',
+    difficulty: 'MEDIUM',
+    category: 'Veb-ilova xavfsizligi',
+    estimatedMin: 25,
+    xpReward: 200,
+    story: "Savol qoldi: d.rahimov oddiy xodim, u faqat o'z oylik varaqasini ko'ra olishi kerak edi. Unda qanday qilib uning sessiyasi bilan 2 400 xodim ma'lumoti eksport qilindi?",
+    briefing: "Dosyengizda: buzilgan hisob d.rahimov, hujumchi IP 203.0.113.45, 03:05 dagi eksport. HR portalining ichki kodini ko'rib chiqing (sintetik namuna, izolyatsiyalangan).",
+    objectives: ['Kod namunasini tekshirish', 'Avtorizatsiya muammosini aniqlash', "Xavfsizlik ta'sirini tushuntirish", 'To\'g\'ri himoya yechimini tanlash'],
+    hints: [
+      "Kod foydalanuvchi tizimga kirganini tekshiradi. Lekin u KIM ekanini va nimaga RUXSATI borligini tekshiradimi?",
+      "/api/payslips/:employeeId va /api/export marshrutlarida so'rov yuborgan foydalanuvchi bilan ma'lumot egasi solishtirilmaydi.",
+      "Bu autentifikatsiya emas, avtorizatsiya (kirish nazorati) muammosi. Yechim serverda egalik va rol tekshiruvi bo'lishi kerak, UI'da yashirish emas.",
+    ],
+    discoveries: [
+      { key: 'm3-idor', title: "HR portalida avtorizatsiya yo'q", detail: "/api/payslips/:id istalgan xodim varaqasini qaytaradi (IDOR), /api/export esa har qanday kirgan foydalanuvchiga ochiq." },
+      { key: 'm3-impact', title: "Ta'sir: 2 400 xodimning maxfiy ma'lumoti", detail: "Oddiy xodim sessiyasi bilan butun HR bazasi eksport qilingan." },
+    ],
+    stages: [
+      {
+        key: 'review',
+        title: 'Kod tahlili',
+        intro: "Quyidagi kod HR portalining ikkita marshruti (sintetik namuna).",
+        tasks: [
+          {
+            key: 'find-weakness',
+            type: 'code',
+            title: 'Asosiy zaiflik qaysi?',
+            instructions: "Kodni o'qing va eng muhim xavfsizlik muammosini tanlang.",
+            outcome: 'Avtorizatsiya yetishmasligini kod tahlilida topish.',
+            code: {
+              title: 'hr-portal/routes.ts',
+              lang: 'ts',
+              code: `// Xodimning oylik varaqasi
+app.get('/api/payslips/:employeeId', requireLogin, async (req, res) => {
+  const slip = await db.payslip.findFirst({
+    where: { employeeId: Number(req.params.employeeId) },
+  });
+  res.json(slip);
+});
+
+// Barcha xodimlarni CSV ga eksport qilish
+app.get('/api/export', requireLogin, async (req, res) => {
+  const all = await db.employee.findMany();
+  res.json(all);
+});`,
+            },
+            choices: [
+              { id: 'sqli', label: "SQL in'eksiya" },
+              { id: 'authz', label: "Avtorizatsiya yo'q: istalgan kirgan foydalanuvchi boshqalarning varaqasini ko'radi va hammani eksport qiladi (IDOR / buzilgan kirish nazorati)" },
+              { id: 'xss', label: 'Cross-Site Scripting' },
+              { id: 'tls', label: 'Zaif TLS sozlamasi' },
+            ],
+            correct: ['authz'],
+            explanation: "requireLogin faqat «kirganmi?» deb so'raydi. Ma'lumot egasi yoki rol tekshirilmaydi — bu OWASP A01 Broken Access Control. Prisma parametrlangan so'rov ishlatgani uchun SQLi emas.",
+          },
+          {
+            key: 'impact',
+            type: 'mcq',
+            title: "Ta'sir qanday?",
+            instructions: "Bu zaiflikning SecureTech uchun asosiy oqibatini tanlang.",
+            outcome: "Zaiflikni biznes ta'siri bilan bog'lash.",
+            choices: [
+              { id: 'leak', label: "Har qanday xodim hisobi orqali barcha xodimlarning maxfiy ma'lumoti oshkor bo'ladi" },
+              { id: 'down', label: 'Server ishlamay qoladi' },
+              { id: 'ui', label: 'Faqat sahifa dizayni buziladi' },
+              { id: 'none', label: "Hech narsa — chunki login talab qilinadi" },
+            ],
+            correct: ['leak'],
+            explanation: "Bitta oddiy hisob buzilishi butun HR bazasining sizib chiqishiga aylandi. Login talab qilinishi yetarli emas.",
+          },
+        ],
+      },
+      {
+        key: 'fix',
+        title: 'Himoya yechimi',
+        intro: 'Endi to\'g\'ri tuzatishni tanlang.',
+        tasks: [
+          {
+            key: 'choose-fix',
+            type: 'defense',
+            title: "To'g'ri tuzatish qaysi?",
+            instructions: 'Muammoni ildizidan hal qiladigan variantni tanlang.',
+            outcome: 'Server tomonida egalik va rol tekshiruvini qo\'llash.',
+            choices: [
+              { id: 'server', label: "Serverda tekshirish: varaqa faqat egasiga (yoki HR_ADMIN roliga) qaytariladi, /api/export esa faqat HR_ADMIN roliga ruxsat etiladi" },
+              { id: 'hide', label: "Frontendda eksport tugmasini yashirish" },
+              { id: 'rename', label: "Marshrut nomini /api/x9k2 ga o'zgartirish" },
+              { id: 'ratelimit', label: 'Faqat so\'rovlar sonini cheklash' },
+            ],
+            correct: ['server'],
+            explanation: "Kirish nazorati faqat serverda ishonchli: har bir so'rovda foydalanuvchi va ma'lumot egasi/roli solishtiriladi. Yashirish yoki nom o'zgartirish himoya emas.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'digital-evidence',
+    order: 4,
+    title: 'DIGITAL EVIDENCE — Raqamli dalillar',
+    difficulty: 'MEDIUM',
+    category: 'Raqamli forensika',
+    estimatedMin: 25,
+    xpReward: 250,
+    story: "Forensika guruhi d.rahimov ish stantsiyasi va serverlardan fayllar nusxasini oldi. Ular orasida tergovga aloqasi bor va yo'q fayllar aralash.",
+    briefing: "Dosyengizda: buzilgan hisob, hujumchi IP 203.0.113.45 va HR portalidagi avtorizatsiya zaifligi. Endi hammasini dalillar bilan bog'lang.",
+    objectives: ['Sintetik fayllar va metama\'lumotni tahlil qilish', 'Tegishli dalillarni aniqlash', "Zararsiz kodlangan xabarni ochish", 'Hodisalarni bog\'laydigan dalilni topish'],
+    hints: [
+      "Har bir faylning vaqti va IP manzilini dosyedagi tungi oyna (02:47–03:05) bilan solishtiring.",
+      "note.txt ichidagi matn = belgisi bilan tugaydi — bu Base64 kodlashning belgisi. Kodlash shifrlash emas.",
+      "Base64 ni CyberChef yoki terminalda «base64 -d» bilan ochsangiz, ichida SHIELD- bilan boshlanadigan kod bor.",
+    ],
+    discoveries: [
+      { key: 'm4-export', title: 'Dalil: export_2026-11-29.csv', detail: "03:05 da yaratilgan, 2 400 qator, d.rahimov sessiyasi orqali." },
+      { key: 'm4-ip', title: 'Bog\'lovchi dalil: 203.0.113.45', detail: "Bu IP kirish jurnali, VPN jurnali va eksport metama'lumotida uchraydi." },
+      { key: 'm4-note', title: 'Yashirin eslatma: SHIELD-0305', detail: "Eksport oldindan rejalashtirilgan — tasodif emas." },
+    ],
+    stages: [
+      {
+        key: 'files',
+        title: 'Fayllarni saralash',
+        intro: "Forensik nusxadagi fayllar va ularning metama'lumoti (sintetik).",
+        tasks: [
+          {
+            key: 'relevant-files',
+            type: 'evidence',
+            multiple: true,
+            title: 'Tegishli dalillarni tanlang',
+            instructions: "Tergovga aloqador barcha fayllarni belgilang.",
+            outcome: "Dalilni shovqindan ajratish.",
+            choices: [
+              { id: 'f1', label: 'export_2026-11-29.csv', detail: "Yaratilgan: 03:05 · 2 400 qator · Sessiya: d.rahimov · IP: 203.0.113.45" },
+              { id: 'f2', label: 'vpn_access.log', detail: '02:58–03:20 · 203.0.113.45 dan sessiya' },
+              { id: 'f3', label: 'note.txt', detail: "Yaratilgan: 02:40 · 1 qator · tarkibi g'alati belgilar" },
+              { id: 'f4', label: 'tatil_surati.jpg', detail: "EXIF: 2026-08-12 · Samarqand" },
+              { id: 'f5', label: 'printer_queue.log', detail: '14:00–17:30 · kunduzgi chop etish navbati' },
+              { id: 'f6', label: 'yangiliklar.eml', detail: "Korporativ haftalik yangiliklar xati" },
+            ],
+            correct: ['f1', 'f2', 'f3'],
+            explanation: "Eksport fayli, VPN jurnali va tungi note.txt vaqt va IP bo'yicha hodisa oynasiga mos keladi. Ta'til surati, printer navbati va yangiliklar xati aloqasiz.",
+          },
+        ],
+      },
+      {
+        key: 'decode',
+        title: 'Xabarni ochish va bog\'lash',
+        intro: "note.txt tarkibi kodlangan. Uni oching va dalillarni bog'lang.",
+        tasks: [
+          {
+            key: 'decode-note',
+            type: 'flag',
+            title: 'note.txt ni oching',
+            instructions: "Quyidagi matnni Base64 dan oching va ichidagi kodni (SHIELD-…) kiriting.",
+            outcome: "Kodlash va shifrlash farqini amalda ko'rish.",
+            material: ENCODED_NOTE,
+            accept: ['SHIELD-0305'],
+            hint: "Kodlashni ochish uchun kalit kerak emas.",
+            explanation: `Ochilgan matn: «${NOTE_TEXT}». Eksport oldindan rejalashtirilgan.`,
+          },
+          {
+            key: 'link-evidence',
+            type: 'mcq',
+            title: 'Hamma hodisalarni nima bog\'laydi?',
+            instructions: "Kirish, VPN va eksportni bitta zanjirga bog'laydigan dalilni tanlang.",
+            outcome: "Dalillar o'rtasida korrelyatsiya qurish.",
+            choices: [
+              { id: 'ip', label: '203.0.113.45 IP manzili — kirish jurnali, VPN jurnali va eksport metama\'lumotida' },
+              { id: 'photo', label: "Ta'til suratining sanasi" },
+              { id: 'printer', label: 'Printer navbati' },
+              { id: 'size', label: 'Fayl hajmi' },
+            ],
+            correct: ['ip'],
+            explanation: "Bitta IP manzil uchta mustaqil manbada uchrashi — kuchli korrelyatsion dalil.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'secure-the-system',
+    order: 5,
+    title: 'SECURE THE SYSTEM — Tizimni himoyalash',
+    difficulty: 'MEDIUM',
+    category: 'Hodisaga javob',
+    estimatedMin: 25,
+    xpReward: 300,
+    story: "Rahbariyat sizdan so'radi: «Endi nima qilamiz? Bu yana takrorlanmasligi uchun nima kerak?»",
+    briefing: "Dosyengizda: parol taxmin qilish hujumi va MFA yo'qligi, HR portalida avtorizatsiya yo'qligi, eksport fayli va bog'lovchi IP. Endi xavflarni baholang va himoya rejasini tuzing.",
+    objectives: ['Eng muhim xavflarni aniqlash', 'Konfiguratsiyani ko\'rib chiqish', 'Cheklash va tiklash choralarini tanlash', "Takrorlanishning oldini olish yo'lini tushuntirish"],
+    hints: [
+      "Har bir topilmangizni «bu hujumning qaysi qadamiga imkon berdi?» deb so'rang.",
+      "Konfiguratsiyada nol, false yoki «any» qiymatlari ko'pincha xavfsizlik nazorati o'chirilganini bildiradi.",
+      "Cheklash paytida dalillarni saqlash muhim: tizimni darhol o'chirib tozalash dalilni yo'q qiladi.",
+    ],
+    discoveries: [
+      { key: 'm5-risks', title: "Ustuvor xavflar", detail: "MFA yo'q, login urinishlari cheklanmagan, HR eksporti har qanday rolga ochiq." },
+      { key: 'm5-plan', title: 'Himoya rejasi', detail: "MFA, 5 urinishdan keyin bloklash, rolga asoslangan kirish, monitoring va ogohlantirish, dalillarni saqlash." },
+    ],
+    stages: [
+      {
+        key: 'assess',
+        title: 'Xavflar va konfiguratsiya',
+        intro: 'Avval xavflarni baholang, keyin joriy sozlamalarni ko\'rib chiqing.',
+        tasks: [
+          {
+            key: 'top-risks',
+            type: 'defense',
+            multiple: true,
+            title: 'Eng muhim xavflar',
+            instructions: "Hodisaga bevosita imkon bergan xavflarni tanlang.",
+            outcome: 'Xavflarni ta\'siri bo\'yicha ustuvorlashtirish.',
+            choices: [
+              { id: 'mfa', label: "MFA (ikki bosqichli tasdiqlash) yo'qligi" },
+              { id: 'authz', label: 'HR portalida avtorizatsiya yo\'qligi' },
+              { id: 'lockout', label: 'Kirish urinishlari soni cheklanmaganligi' },
+              { id: 'paint', label: 'Ofis devorlarining rangi' },
+              { id: 'printer', label: 'Eski printer drayveri' },
+            ],
+            correct: ['mfa', 'authz', 'lockout'],
+            explanation: "Cheklanmagan urinishlar va MFA yo'qligi hisobni egallashga, avtorizatsiya yo'qligi esa ommaviy sizib chiqishga olib keldi.",
+          },
+          {
+            key: 'config-review',
+            type: 'config',
+            multiple: true,
+            title: 'Xavfli sozlamalarni toping',
+            instructions: "SecureTech konfiguratsiyasidagi xavfli qatorlarni belgilang.",
+            outcome: "Konfiguratsiyani xavfsizlik nuqtai nazaridan o'qish.",
+            choices: [
+              { id: 'c1', label: 'auth.mfa_required = false' },
+              { id: 'c2', label: 'auth.max_failed_attempts = 0   # 0 = cheksiz' },
+              { id: 'c3', label: 'auth.password_min_length = 6' },
+              { id: 'c4', label: 'session.timeout_minutes = 30' },
+              { id: 'c5', label: 'logging.auth_events = true' },
+              { id: 'c6', label: 'hr.export_role = "any"' },
+              { id: 'c7', label: 'tls.min_version = "1.2"' },
+            ],
+            correct: ['c1', 'c2', 'c3', 'c6'],
+            explanation: "MFA o'chiq, urinishlar cheksiz, parol juda qisqa va eksport har qanday rolga ochiq — xavfli. 30 daqiqalik sessiya, autentifikatsiya jurnali va TLS 1.2 — maqbul.",
+          },
+        ],
+      },
+      {
+        key: 'respond',
+        title: 'Cheklash, tiklash va oldini olish',
+        intro: "Hodisaga javob rejasini tuzing.",
+        tasks: [
+          {
+            key: 'containment',
+            type: 'defense',
+            multiple: true,
+            title: 'Cheklash va tiklash choralari',
+            instructions: "To'g'ri choralarni tanlang.",
+            outcome: "Hodisaga javobning cheklash va tiklash bosqichlarini bilish.",
+            choices: [
+              { id: 'preserve', label: "Jurnallar va fayllarning nusxasini olib, dalilni saqlash" },
+              { id: 'sessions', label: "Buzilgan hisob sessiyalarini tugatish va parollarni almashtirish" },
+              { id: 'patch', label: "HR portaliga avtorizatsiya tekshiruvini qo'shib, qayta joylashtirish" },
+              { id: 'notify', label: "Siyosatga ko'ra rahbariyat va huquqiy bo'limga xabar berish" },
+              { id: 'wipe', label: "Serverni darhol formatlash" },
+              { id: 'logs-off', label: "Shovqin kamaysin deb jurnalni o'chirish" },
+            ],
+            correct: ['preserve', 'sessions', 'patch', 'notify'],
+            explanation: "Dalilni saqlash, hujumchini chiqarish, zaiflikni tuzatish va belgilangan tartibda xabar berish — to'g'ri ketma-ketlik. Formatlash va jurnalni o'chirish dalilni yo'q qiladi.",
+          },
+          {
+            key: 'prevention',
+            type: 'mcq',
+            title: "Takrorlanishning oldini olish",
+            instructions: "Uzoq muddatli eng to'g'ri yondashuvni tanlang.",
+            outcome: "Chuqur himoya (defense in depth) tamoyilini qo'llash.",
+            choices: [
+              { id: 'depth', label: "Bir nechta qatlam: MFA + urinish cheklovi + serverda avtorizatsiya + monitoring va ogohlantirish" },
+              { id: 'pwd', label: 'Faqat parolni har oy almashtirish' },
+              { id: 'av', label: "Faqat antivirus o'rnatish" },
+              { id: 'train', label: "Faqat xodimlarga bitta seminar" },
+            ],
+            correct: ['depth'],
+            explanation: "Bitta chora yetarli emas: hujum zanjirining har bir halqasi alohida qatlam bilan uziladi.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'final-investigation',
+    order: 6,
+    title: 'FINAL INVESTIGATION — Yakuniy tergov',
+    difficulty: 'COMPLEX',
+    category: 'Kiberxavfsizlik tergovi',
+    estimatedMin: 40,
+    xpReward: 500,
+    hintPenaltyPct: 5,
+    story: "Barcha dalillar yig'ildi. Rahbariyat yakuniy hodisa hisobotini kutmoqda. Bu hisobot SecureTech qanday himoyalanishini belgilaydi.",
+    briefing: "Tergov dosyengizdagi barcha topilmalarni ko'rib chiqing, sabablarni bog'lang, xavflarni baholang va yakuniy hisobotni topshiring. Hisobot 5 mezon bo'yicha baholanadi.",
+    objectives: ["Oldingi topilmalarni ko'rib chiqish", 'Asosiy sabablarni aniqlash', 'Dalillarni bog\'lash', 'Xavflarni tasniflash', 'Tuzatish choralarini tavsiya qilish', 'Yakuniy hisobotni topshirish'],
+    hints: [
+      "Dosyeni xronologik tartibda o'qing: ogohlantirish → kirish → zaiflik → dalil → himoya.",
+      "Dalil sifatida faqat tergovingizda topilgan va hodisani tasdiqlaydigan elementlarni tanlang; printer, surat kabi shovqinni emas.",
+      "Hodisa ikki zaiflikning birikmasi: hisobni egallash (zaif autentifikatsiya) + ma'lumotga cheklanmagan kirish (avtorizatsiya yo'qligi).",
+    ],
+    discoveries: [{ key: 'm6-closed', title: 'Tergov yakunlandi', detail: 'Yakuniy hisobot topshirildi.' }],
+    stages: [
+      {
+        key: 'review',
+        title: "Dosyeni ko'rib chiqish",
+        intro: "Chap paneldagi tergov dosyengizni o'qing.",
+        tasks: [
+          {
+            key: 'attack-chain',
+            type: 'mcq',
+            title: 'Hujum zanjirini tiklang',
+            instructions: "Dosyedagi topilmalarga asoslanib, hodisaning to'g'ri ketma-ketligini tanlang.",
+            outcome: 'Topilmalarni bitta xronologiyaga birlashtirish.',
+            choices: [
+              { id: 'chain', label: "Parol taxmin qilish (02:47) → d.rahimov hisobini egallash (02:58) → avtorizatsiyasiz HR eksporti (03:05)" },
+              { id: 'phish', label: "Fishing xati → zararli dastur → shifrlash" },
+              { id: 'insider', label: "Xodim ish vaqtida o'zi ma'lumotni yuklab oldi" },
+              { id: 'ddos', label: 'DDoS hujumi → server ishlamay qoldi' },
+            ],
+            correct: ['chain'],
+            explanation: "Jurnal, kod tahlili va forensik dalillar aynan shu zanjirni tasdiqlaydi.",
+          },
+        ],
+      },
+      {
+        key: 'report',
+        title: 'Yakuniy hodisa hisoboti',
+        intro: "Hisobot quyidagi mezonlar bo'yicha baholanadi: hodisani to'g'ri aniqlash, dalilga asoslanish, xavfni baholash, himoya tavsiyalari, to'liqlik.",
+        tasks: [
+          {
+            key: 'final-report',
+            type: 'report',
+            title: 'Hodisa hisobotini yozing',
+            instructions: "Har bir bo'limni to'ldiring. O'tish uchun kamida 60 ball kerak; mentor keyin hisobotingizni ko'rib chiqadi va izoh qoldiradi.",
+            outcome: "Tergov natijalarini rahbariyat uchun aniq va dalilga asoslangan hisobotga aylantirish.",
+            causeOptions: [
+              { id: 'combo', label: "Zaif autentifikatsiya (MFA va urinish cheklovi yo'q) hisobni egallashga, HR portalidagi avtorizatsiya yo'qligi esa ommaviy ma'lumot sizib chiqishiga olib keldi" },
+              { id: 'virus', label: 'Kompyuter virusi tizimni shifrladi' },
+              { id: 'hardware', label: 'Server uskunasi ishdan chiqdi' },
+              { id: 'only-user', label: "Faqat xodimning e'tiborsizligi; texnik zaiflik yo'q" },
+            ],
+            causeCorrect: 'combo',
+            evidenceRequired: ['m2-account', 'm2-ip', 'm3-idor', 'm4-export', 'm4-ip'],
+            evidenceDecoys: [
+              { id: 'decoy-printer', label: 'Printer navbati jurnali (14:00–17:30)' },
+              { id: 'decoy-photo', label: "Ta'til surati EXIF ma'lumoti" },
+              { id: 'decoy-wifi', label: "Ofis Wi-Fi tezligi pasaygani haqidagi shikoyat" },
+            ],
+            risks: [
+              { key: 'mfa', label: "MFA yo'qligi", accept: ['Yuqori'] },
+              { key: 'authz', label: "HR portalida avtorizatsiya yo'qligi", accept: ['Yuqori'] },
+              { key: 'lockout', label: 'Login urinishlari cheklanmagan', accept: ['Yuqori', "O'rta"] },
+              { key: 'tls', label: 'TLS 1.2 ishlatilishi', accept: ['Past', 'Xavf emas'] },
+            ],
+            severityOptions: ['Yuqori', "O'rta", 'Past', 'Xavf emas'],
+            recommendations: [
+              { id: 'mfa', label: 'Barcha xodimlar uchun MFA' },
+              { id: 'lockout', label: "5 ta xato urinishdan keyin vaqtincha bloklash" },
+              { id: 'authz', label: 'HR portalida serverda egalik va rol tekshiruvi' },
+              { id: 'monitor', label: "Shubhali kirish va ommaviy eksport uchun monitoring va ogohlantirish" },
+              { id: 'evidence', label: 'Jurnallarni markazlashgan va himoyalangan holda saqlash' },
+              { id: 'hide', label: "Eksport tugmasini UI'da yashirish" },
+              { id: 'nologs', label: "Jurnallarni o'chirib, disk joyini tejash" },
+            ],
+            recommendationsCorrect: ['mfa', 'lockout', 'authz', 'monitor', 'evidence'],
+            sections: [
+              { key: 'summary', label: "Qisqacha xulosa: nima sodir bo'ldi?", minLength: 80 },
+              { key: 'timeline', label: 'Xronologiya va dalillar', minLength: 60 },
+              { key: 'lessons', label: 'Xulosa va keyingi qadamlar', minLength: 60 },
+            ],
+            passScore: 60,
+            explanation: "Hisobotingiz qabul qilindi. Mentor uni ko'rib chiqib izoh qoldiradi.",
+          },
+        ],
+      },
+    ],
+  },
+];

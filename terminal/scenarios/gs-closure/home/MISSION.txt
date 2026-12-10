@@ -1,0 +1,11 @@
+=== 5-missiya: INCIDENT CLOSURE ===
+~/evidence — yakuniy dalillar to'plami. Hodisani yopish uchun:
+
+  1. ~/evidence/bin ichidagi qaysi fayl o'zgartirilgan? (known_good.sha256 bilan solishtiring)
+  2. ~/evidence/exfil.b64 — hujumchi chiqarib yubormoqchi bo'lgan eslatma. Undagi eksport kodini toping.
+  3. Yakuniy hisobot: ~/report.txt faylini yozing. Unda bo'lishi shart:
+       - hujumchi IP manzili   (~/evidence/auth.log)
+       - buzilgan hisob nomi   (~/evidence/auth.log)
+       - yashirin root hisob   (~/evidence/passwd)
+       - o'zgartirilgan fayl nomi
+       - "Tavsiyalar" bo'limi va kamida 8 qator matn

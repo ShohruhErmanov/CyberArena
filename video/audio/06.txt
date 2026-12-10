@@ -1,0 +1,13 @@
+Topshiriqlar bo'limida barcha labolardagi topshiriqlar bir joyda jamlangan.
+
+Yuqoridagi filtrlar yordamida topshiriqlarni nomi, toifasi, qiyinligi yoki yechilgan-yechilmaganiga qarab saralashingiz mumkin.
+
+Flag yuborishni ko'rsatish uchun mentor maxsus namuna topshiriq tayyorlagan. Uni topib ochamiz.
+
+Topshiriq sahifasida to'liq tavsif, o'quv maqsadi va maslahatlar bor.
+
+Avval ataylab noto'g'ri flag yuborib ko'raylik. Ko'rib turganingizdek, flag noto'g'ri degan xabar chiqdi. Urinishlar soni hisoblanadi, lekin XP kamaymaydi.
+
+Endi to'g'ri flagni yuboramiz. Ajoyib! Flag qabul qilindi va XP berildi. Bu topshiriqni birinchi bo'lib yechganim uchun Birinchi qon yutug'i ham ochildi.
+
+Yuqoridagi XP ko'rsatkichi darhol yangilandi. Yana bir muhim narsa: labolardagi flaglar har bir talaba uchun o'ziga xos. Do'stingizning flagini yuborsangiz, u siz uchun ishlamaydi. Shuning uchun flag almashishdan foyda yo'q, faqat o'zingiz yeching.

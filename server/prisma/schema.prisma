@@ -1,0 +1,677 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MENTOR
+  STUDENT
+}
+
+enum Difficulty {
+  BEGINNER
+  EASY
+  MEDIUM
+  HARD
+  EXPERT
+  ELITE
+}
+
+enum FlagType {
+  STATIC
+  DYNAMIC
+}
+
+enum ChallengeStatus {
+  DRAFT
+  VERIFIED
+  ARCHIVED
+}
+
+enum Severity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+  INFORMATIONAL
+}
+
+enum BugStatus {
+  SUBMITTED
+  REVIEWING
+  APPROVED
+  REJECTED
+  REWARDED
+}
+
+enum LabSessionStatus {
+  RUNNING
+  STOPPED
+  EXPIRED
+  FAILED
+}
+
+enum CompetitionStatus {
+  LOBBY
+  RUNNING
+  FINISHED
+}
+
+enum XPSource {
+  CHALLENGE
+  BUG_BOUNTY
+  QUIZ
+  ACHIEVEMENT
+  ADMIN
+  MISSION
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  username     String    @unique
+  passwordHash String
+  role         Role      @default(STUDENT)
+  avatar       String?
+  isActive     Boolean   @default(true)
+  groupId      String?
+  group        Group?    @relation("GroupMembers", fields: [groupId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+
+  profile                StudentProfile?
+  mentoredGroups         Group[]                  @relation("GroupMentor")
+  labSessions            LabSession[]
+  submissions            ChallengeSubmission[]
+  bugReports             BugReport[]              @relation("Reporter")
+  reviewedReports        BugReport[]              @relation("Reviewer")
+  bugRewards             BugReward[]
+  xpTransactions         XPTransaction[]
+  achievements           UserAchievement[]
+  participations         CompetitionParticipant[]
+  hostedComps            Competition[]
+  quizzes                Quiz[]
+  notifications          Notification[]
+  auditLogs              AuditLog[]
+  createdChallenges      LabChallenge[]
+  evidences              LabEvidence[]            @relation("EvidenceAuthor")
+  reviewedEvidences      LabEvidence[]            @relation("EvidenceReviewer")
+  labProgress            LabProgress[]
+  unlockedHints          UnlockedHint[]
+  moduleProgress         ModuleProgress[]
+  teacherLabSessions     TeacherLabSession[]
+  missionProgress        MissionProgress[]
+  missionReports         MissionReport[]          @relation("ReportAuthor")
+  reviewedMissionReports MissionReport[]          @relation("ReportReviewer")
+  ownedCampaigns         MissionCampaign[]
+  terminalSessions       TerminalSession[]
+
+  @@index([role])
+  @@index([groupId])
+}
+
+model StudentProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  xp           Int      @default(0)
+  bountyPoints Int      @default(0)
+  level        Int      @default(1)
+  bio          String?
+  updatedAt    DateTime @updatedAt
+
+  @@index([xp])
+  @@index([bountyPoints])
+}
+
+model Group {
+  id                 String              @id @default(cuid())
+  name               String              @unique
+  mentorId           String?
+  mentor             User?               @relation("GroupMentor", fields: [mentorId], references: [id], onDelete: SetNull)
+  members            User[]              @relation("GroupMembers")
+  missionAssignments MissionAssignment[]
+  createdAt          DateTime            @default(now())
+}
+
+model LabProject {
+  id                String         @id @default(cuid())
+  slug              String         @unique
+  name              String
+  tagline           String
+  description       String
+  category          String
+  difficulty        Difficulty
+  learningObjective String
+  vulnerableCode    String
+  secureCode        String
+  remediationGuide  String
+  vulnerabilities   String[]
+  hints             String[]       @default([])
+  isActive          Boolean        @default(true)
+  challenges        LabChallenge[]
+  sessions          LabSession[]
+  bugReports        BugReport[]
+  evidences         LabEvidence[]
+  progress          LabProgress[]
+  createdAt         DateTime       @default(now())
+}
+
+model LabChallenge {
+  id                String                @id @default(cuid())
+  slug              String                @unique
+  projectId         String?
+  project           LabProject?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  title             String
+  description       String
+  category          String
+  difficulty        Difficulty
+  xpReward          Int
+  timeLimitMin      Int                   @default(60)
+  hints             String[]
+  flagType          FlagType              @default(STATIC)
+  flagHash          String?
+  status            ChallengeStatus       @default(VERIFIED)
+  learningObjective String?
+  remediation       String?
+  createdById       String?
+  createdBy         User?                 @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt         DateTime              @default(now())
+  submissions       ChallengeSubmission[]
+  evidences         LabEvidence[]
+
+  @@index([projectId])
+  @@index([category])
+}
+
+model LabSession {
+  id         String           @id @default(cuid())
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId  String
+  project    LabProject       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status     LabSessionStatus @default(RUNNING)
+  driver     String
+  targetHost String?
+  targetPort Int?
+  handle     String?
+  expiresAt  DateTime
+  createdAt  DateTime         @default(now())
+  endedAt    DateTime?
+
+  @@index([userId, status])
+  @@index([status, expiresAt])
+}
+
+model ChallengeSubmission {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challengeId String
+  challenge   LabChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  correct     Boolean
+  ip          String?
+  createdAt   DateTime     @default(now())
+
+  @@index([userId, challengeId])
+  @@index([challengeId, correct])
+}
+
+model BugReport {
+  id              String     @id @default(cuid())
+  reporterId      String
+  reporter        User       @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  labProjectId    String
+  labProject      LabProject @relation(fields: [labProjectId], references: [id], onDelete: Cascade)
+  title           String
+  category        String
+  severity        Severity
+  explanation     String
+  impact          String
+  evidence        String
+  remediation     String
+  component       String?
+  rootCause       String?
+  fingerprint     String
+  status          BugStatus  @default(SUBMITTED)
+  reviewerId      String?
+  reviewer        User?      @relation("Reviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reviewNote      String?
+  goodExplanation Boolean    @default(false)
+  correctImpact   Boolean    @default(false)
+  goodRemediation Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+  reviewedAt      DateTime?
+  reward          BugReward?
+
+  @@unique([reporterId, fingerprint])
+  @@index([status])
+  @@index([labProjectId, category])
+}
+
+model BugReward {
+  id           String    @id @default(cuid())
+  reportId     String    @unique
+  report       BugReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bountyPoints Int
+  bonusXp      Int
+  approvedById String
+  createdAt    DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model XPTransaction {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Int
+  source    XPSource
+  refId     String
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, source, refId])
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+model Achievement {
+  id          String            @id @default(cuid())
+  key         String            @unique
+  name        String
+  description String
+  icon        String
+  xpBonus     Int               @default(50)
+  users       UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  unlockedAt    DateTime    @default(now())
+
+  @@unique([userId, achievementId])
+}
+
+model Quiz {
+  id           String         @id @default(cuid())
+  title        String
+  description  String?
+  createdById  String
+  createdBy    User           @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt    DateTime       @default(now())
+  questions    QuizQuestion[]
+  competitions Competition[]
+}
+
+model QuizQuestion {
+  id           String       @id @default(cuid())
+  quizId       String
+  quiz         Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  order        Int
+  text         String
+  options      String[]
+  correctIndex Int
+  timeLimitSec Int          @default(20)
+  points       Int          @default(1000)
+  answers      QuizAnswer[]
+
+  @@index([quizId, order])
+}
+
+model Competition {
+  id              String                   @id @default(cuid())
+  quizId          String
+  quiz            Quiz                     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  hostId          String
+  host            User                     @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  pin             String
+  status          CompetitionStatus        @default(LOBBY)
+  currentQuestion Int                      @default(-1)
+  createdAt       DateTime                 @default(now())
+  startedAt       DateTime?
+  endedAt         DateTime?
+  participants    CompetitionParticipant[]
+  answers         QuizAnswer[]
+
+  @@index([pin, status])
+}
+
+model CompetitionParticipant {
+  id            String       @id @default(cuid())
+  competitionId String
+  competition   Competition  @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score         Int          @default(0)
+  correctCount  Int          @default(0)
+  rank          Int?
+  joinedAt      DateTime     @default(now())
+  answers       QuizAnswer[]
+
+  @@unique([competitionId, userId])
+}
+
+model QuizAnswer {
+  id            String                 @id @default(cuid())
+  competitionId String
+  competition   Competition            @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  participantId String
+  participant   CompetitionParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      QuizQuestion           @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  choiceIndex   Int
+  correct       Boolean
+  points        Int
+  responseMs    Int
+  createdAt     DateTime               @default(now())
+
+  @@unique([participantId, questionId])
+}
+
+model LeaderboardSnapshot {
+  id        String   @id @default(cuid())
+  board     String
+  data      Json
+  createdAt DateTime @default(now())
+
+  @@index([board, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  target    String?
+  meta      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+}
+
+model PlatformSetting {
+  key   String @id
+  value String
+}
+
+enum EvidenceStatus {
+  SUBMITTED
+  REVIEWED
+  APPROVED
+  REJECTED
+}
+
+model LabProgress {
+  id              String     @id @default(cuid())
+  userId          String
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId       String
+  project         LabProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  currentStage    String     @default("INTRODUCTION")
+  completedStages String[]   @default([])
+  lastActiveAt    DateTime   @default(now())
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@unique([userId, projectId])
+  @@index([userId])
+}
+
+model UnlockedHint {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetType  String   @default("CHALLENGE") // "CHALLENGE" or "LAB"
+  targetId    String
+  hintIndex   Int
+  penaltyRate Float    @default(0.10)
+  unlockedAt  DateTime @default(now())
+
+  @@unique([userId, targetType, targetId, hintIndex])
+  @@index([userId, targetId])
+}
+
+model LabEvidence {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation("EvidenceAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  projectId   String
+  project     LabProject     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  challengeId String?
+  challenge   LabChallenge?  @relation(fields: [challengeId], references: [id], onDelete: SetNull)
+  title       String
+  explanation String
+  fileName    String?
+  filePath    String?
+  fileType    String?
+  fileSize    Int?
+  status      EvidenceStatus @default(SUBMITTED)
+  reviewerId  String?
+  reviewer    User?          @relation("EvidenceReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reviewNotes String?
+  feedback    String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([userId, projectId])
+  @@index([status])
+}
+
+/// O'quv modullari bo'yicha progress (masalan, VulnSQL viktorinalari).
+model ModuleProgress {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  labSlug   String
+  moduleKey String
+  bestScore Int       @default(0)
+  total     Int       @default(0)
+  attempts  Int       @default(0)
+  passedAt  DateTime?
+  updatedAt DateTime  @updatedAt
+
+  @@unique([userId, labSlug, moduleKey])
+  @@index([userId, labSlug])
+}
+
+/// O'qituvchi amaliy labi namoyish sessiyasi (faqat sintetik holat, XP bermaydi).
+model TeacherLabSession {
+  id           String    @id @default(cuid())
+  labKey       String
+  instructorId String
+  instructor   User      @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  groupId      String?
+  protection   Boolean   @default(false)
+  step         Int       @default(0)
+  state        Json
+  status       String    @default("ACTIVE") // ACTIVE | TERMINATED | EXPIRED
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+  endedAt      DateTime?
+
+  @@index([instructorId, status])
+}
+
+/// Admin tomonidan o'qituvchi labini yoqish/o'chirish.
+model TeacherLabSetting {
+  key       String   @id
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+enum ContentStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+/// Hikoyaga asoslangan missiya kampaniyasi (masalan, OPERATION: CYBER SHIELD).
+model MissionCampaign {
+  id          String              @id @default(cuid())
+  slug        String              @unique
+  title       String
+  tagline     String              @default("")
+  story       String
+  badgeKey    String? // kampaniya tugaganda beriladigan yutuq kaliti
+  status      ContentStatus       @default(DRAFT)
+  ownerId     String?
+  owner       User?               @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  missions    Mission[]
+  assignments MissionAssignment[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([status])
+}
+
+/// Kampaniyadagi bitta missiya. Bosqichlar/vazifalar va javob kalitlari `stages` JSON ichida
+/// faqat serverda saqlanadi; talabaga javoblarsiz ko'rinish yuboriladi.
+model Mission {
+  id               String              @id @default(cuid())
+  campaignId       String
+  campaign         MissionCampaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  order            Int
+  slug             String
+  title            String
+  difficulty       String // EASY | MEDIUM | COMPLEX
+  category         String
+  estimatedMin     Int                 @default(20)
+  story            String
+  briefing         String
+  objectives       Json
+  stages           Json
+  hints            Json
+  discoveries      Json // keyingi missiyalarga o'tadigan topilmalar
+  xpReward         Int
+  terminalScenario String?
+  terminalSessions TerminalSession[]
+  hintPenaltyPct   Int                 @default(10) // har bir maslahat uchun %, jami 30% dan oshmaydi
+  prerequisiteId   String?
+  status           ContentStatus       @default(DRAFT)
+  progress         MissionProgress[]
+  submissions      MissionSubmission[]
+  reports          MissionReport[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@unique([campaignId, order])
+  @@unique([campaignId, slug])
+}
+
+/// Kampaniyani guruhga tayinlash (muddat bilan).
+model MissionAssignment {
+  id           String          @id @default(cuid())
+  campaignId   String
+  campaign     MissionCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  groupId      String
+  group        Group           @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  assignedById String
+  deadline     DateTime?
+  createdAt    DateTime        @default(now())
+
+  @@unique([campaignId, groupId])
+}
+
+/// Talabaning missiyadagi holati (davom ettirish uchun saqlanadi).
+model MissionProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  missionId   String
+  mission     Mission   @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  status      String    @default("ACTIVE") // ACTIVE | COMPLETED
+  solvedTasks Json      @default("[]") // bajarilgan vazifa kalitlari
+  hintsUsed   Int       @default(0)
+  attempts    Int       @default(0)
+  wrong       Int       @default(0)
+  xpAwarded   Int       @default(0)
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, missionId])
+  @@index([missionId, status])
+}
+
+/// Har bir vazifa javobi (analitika: muvaffaqiyat darajasi, keng tarqalgan xatolar).
+model MissionSubmission {
+  id        String   @id @default(cuid())
+  userId    String
+  missionId String
+  mission   Mission  @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  taskKey   String
+  answer    Json
+  correct   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([missionId, taskKey])
+  @@index([userId, missionId])
+}
+
+/// Yakuniy hodisa hisoboti: avtomatik mezonlar bo'yicha baho + mentor ko'rib chiqishi.
+model MissionReport {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation("ReportAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  missionId   String
+  mission     Mission   @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  content     Json
+  autoScore   Json
+  totalScore  Int
+  status      String    @default("SUBMITTED") // SUBMITTED | REVIEWED
+  mentorScore Int?
+  feedback    String?
+  reviewerId  String?
+  reviewer    User?     @relation("ReportReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  submittedAt DateTime  @default(now())
+  reviewedAt  DateTime?
+
+  @@unique([userId, missionId])
+  @@index([status])
+}
+
+/// Talabaning missiya uchun Linux terminal konteyneri (lab-runner boshqaradi).
+model TerminalSession {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  missionId String
+  mission   Mission  @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  scenario  String
+  status    String   @default("STARTING") // STARTING | RUNNING | STOPPED | FAILED
+  handle    String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId, status])
+  @@index([status, expiresAt])
+}

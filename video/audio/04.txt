@@ -1,0 +1,9 @@
+Bu bosh sahifa. Yuqorida darajangiz va keyingi darajagacha qancha XP qolgani ko'rsatilgan. Darajalar Skript havaskoridan boshlanib, eng yuqori daraja Kiber afsonagacha boradi.
+
+Platformada ikki xil ball bor. XP topshiriq yechganingiz, jonli janglar va sifatli hisobotlar uchun beriladi va darajangizni oshiradi. Bounty ballari esa faqat mentor tasdiqlagan zaiflik hisobotlari uchun beriladi. Ular bir-biridan alohida hisoblanadi.
+
+Yonida umumiy reytingdagi o'rningiz va nechta topshiriq yechganingiz ko'rinadi.
+
+Pastroqda so'nggi ikki haftalik XP grafigi, oxirgi faolligingiz, har bir lab bo'yicha natijalaringiz va qo'lga kiritgan yutuqlaringiz bor.
+
+Chap tomondagi menyu orqali barcha bo'limlarga o'tasiz: laboratoriyalar, topshiriqlar, bug bounty, jonli jang, reyting, yutuqlar va profil. Yuqoridagi qo'ng'iroqcha belgisida esa bildirishnomalar chiqadi.
